@@ -56,3 +56,6 @@ footer{width:min(1160px,100% - 32px);margin:16px auto 24px;border-radius:var(--r
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hello .n1{opacity:1}@view-transition{navigation:none}}
 .home-body>section:last-child:nth-child(even){grid-column:1/-1}.home-body>section:last-child:nth-child(even) .quotes{columns:2}.home-body>section:last-child:nth-child(even) .quotes figure{margin:0}
 @media(max-width:1120px){.menu{background:#fff}}@media(max-width:860px){.home-body>section:last-child:nth-child(even) .quotes{columns:1}.home-body>section:last-child:nth-child(even) .quotes figure+figure{margin-top:20px}}
+
+.s-advertisement .gal{max-width:560px}
+.s-advertisement .gal img{aspect-ratio:auto;height:auto}
