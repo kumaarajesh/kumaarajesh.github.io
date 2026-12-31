@@ -20,7 +20,8 @@ if(typeof document==="undefined")return;
 
 const R=document.getElementById("energy");if(!R)return;const q=s=>R.querySelector(s),all=s=>[...R.querySelectorAll(s)];
 const cv=q(".stage canvas"),cx=cv.getContext("2d"),gc=q(".graph canvas"),gx=gc.getContext("2d"),stage=q(".stage");
-const C={pe:"#2a78d6",ke:"#eda100",ht:"#b3315f",ink:"#10212f",mut:"#435565"},F='-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif';
+const LIGHT={blue:"#2a78d6",yel:"#eda100",red:"#b3315f",pe:"#2a78d6",ke:"#eda100",ht:"#b3315f",ink:"#10212f",mut:"#435565",grid:"rgba(16,33,47,.1)",axis:"rgba(16,33,47,.4)",halo:"rgba(246,250,254,.92)",paper:"#fff",body:"#10212f",wire:"#6b7f90",soft:"67,85,101",drop:"rgba(16,33,47,.65)",tube:"rgba(255,255,255,.62)",table:"#b9c7d3",glass:"#a9d3e6",edge:"#2f6d90",path:"#c98800",hill0:"rgba(120,160,195,.5)",hill1:"rgba(120,160,195,.2)"},DARK={blue:"#62a2f2",yel:"#f2b62f",red:"#f07da0",pe:"#62a2f2",ke:"#f2b62f",ht:"#e8668d",ink:"#e9eef7",mut:"#a9b6c9",grid:"rgba(190,212,255,.13)",axis:"rgba(190,212,255,.45)",halo:"rgba(22,34,56,.9)",paper:"#0f192a",body:"#5b7194",wire:"#8a9db5",soft:"170,190,220",drop:"rgba(200,218,255,.7)",tube:"rgba(190,215,255,.1)",table:"#2f405a",glass:"#2c5f7c",edge:"#8fd0ee",path:"#f2b62f",hill0:"rgba(110,150,205,.5)",hill1:"rgba(110,150,205,.18)"},C={},pal=()=>Object.assign(C,document.documentElement.dataset.theme==="dark"?DARK:LIGHT);pal();addEventListener("themechange",pal);
+const F='-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif';
 const SHAPES={valley:[[4.4,2.2,.6,0,.6,2.2,4.4],.9],hill:[[4.5,1.7,.2,2.6,.2,1.7,4.5],.9],coaster:[[4.5,1.7,.4,2.6,.6,1.8,3.6],.9],flat:[[4.5,1.6,.2,0,0,0,0],.9]};
 let P,T,S,start,E0h,mass=10,G=9.8,mu=0,play=false,slow=false,H=[],time=0,trail=[],peak=0,mission=0,won=false,hover=null,last=0,acc=0,crossed=false;
 const N=(v,d)=>v.toFixed(d),J=v=>Math.round(v).toLocaleString("en-IN");
@@ -38,17 +39,17 @@ function size(){const w=stage.clientWidth;W=w;Ht=document.fullscreenElement===R?
 L=w<560?30:40;X=x=>L+x/12*(W-L-RR);Y=y=>Ht-bot-y/5*(Ht-top-bot);const r=gc.parentNode.clientWidth;gc.width=r*k;gc.height=270*k;gx.setTransform(k,0,0,k,0,0);draw()}
 const text=(c,t,x,y,al,col,w)=>{c.font=`${w||500} 13px ${F}`;c.textAlign=al||"left";c.fillStyle=col||C.mut;c.fillText(t,x,y)};
 function draw(){if(!W||!S)return;const c=cx;c.clearRect(0,0,W,Ht);c.lineJoin=c.lineCap="round";
-c.lineWidth=1;for(let h=0;h<=5;h++){c.strokeStyle="rgba(16,33,47,.1)";c.beginPath();c.moveTo(L,Y(h));c.lineTo(W-RR,Y(h));c.stroke();text(c,h?h+" m":"0",L-7,Y(h)+4,"right")}
+c.lineWidth=1;for(let h=0;h<=5;h++){c.strokeStyle=C.grid;c.beginPath();c.moveTo(L,Y(h));c.lineTo(W-RR,Y(h));c.stroke();text(c,h?h+" m":"0",L-7,Y(h)+4,"right")}
 const path=()=>{c.beginPath();for(let i=0;i<=240;i++)c.lineTo(X(i/20),Y(T.y(i/20)))};
 // ground
-path();c.lineTo(X(12),Y(0));c.lineTo(X(0),Y(0));c.closePath();const gr=c.createLinearGradient(0,Y(4.5),0,Y(0));gr.addColorStop(0,"rgba(120,160,195,.5)");gr.addColorStop(1,"rgba(120,160,195,.2)");c.fillStyle=gr;c.fill();
+path();c.lineTo(X(12),Y(0));c.lineTo(X(0),Y(0));c.closePath();const gr=c.createLinearGradient(0,Y(4.5),0,Y(0));gr.addColorStop(0,C.hill0);gr.addColorStop(1,C.hill1);c.fillStyle=gr;c.fill();
 // what the cart has shown us so far: energy line over the track
 const seg=[];let run=null;let known=null;for(let i=0;i<=240;i++){if(trail[i]!=null)known=i}
 for(let i=0;i<=240;i++){if(trail[i]!=null){if(!run)seg.push(run=[]);run.push([i/20,trail[i]])}else{let gap=0;while(gap<14&&trail[i+gap]==null)gap++;if(gap>=14)run=null}}
 for(const r of seg){if(r.length<2)continue;
 c.beginPath();r.forEach(([x,h])=>c.lineTo(X(x),Y(h)));for(let i=Math.round(r[r.length-1][0]*20);i>=r[0][0]*20;i--)c.lineTo(X(i/20),Y(T.y(i/20)));c.closePath();c.fillStyle="rgba(237,161,0,.2)";c.fill();
 c.beginPath();r.forEach(([x,h])=>c.lineTo(X(x),Y(h)));for(let i=r.length-1;i>=0;i--)c.lineTo(X(r[i][0]),Y(E0h));c.closePath();c.fillStyle="rgba(179,49,95,.16)";c.fill();
-c.beginPath();r.forEach(([x,h])=>c.lineTo(X(x),Y(h)));c.lineWidth=2;c.strokeStyle="#c98800";c.stroke()}
+c.beginPath();r.forEach(([x,h])=>c.lineTo(X(x),Y(h)));c.lineWidth=2;c.strokeStyle=C.path;c.stroke()}
 // starting height
 c.setLineDash([6,4]);c.lineWidth=1.5;c.strokeStyle=C.mut;c.beginPath();c.moveTo(X(0),Y(E0h));c.lineTo(X(12),Y(E0h));c.stroke();c.setLineDash([]);
 const LAB=()=>{c.font=`500 13px ${F}`;for(const t of W<560?["Starting height"]:["Starting height: the cart can never go above this line","Starting height"]){const w=c.measureText(t).width/2+8;for(let d=0;d<=5.6;d+=.2)for(const xc of[6-d,6+d]){const a=X(xc)-w,b=X(xc)+w;if(a<L||b>W-RR)continue;let ok=true;for(let u=a;u<=b&&ok;u+=6){const y=Y(T.y((u-L)/(W-L-RR)*12));if(y>Y(E0h)-26&&y<Y(E0h)+5)ok=false}if(ok&&(time||Math.abs(X(S.x)-X(xc))>w+22)){text(c,t,X(xc),Y(E0h)-9,"center",C.ink);return}}}};
@@ -59,11 +60,11 @@ LAB();
 for(const e of[0,12]){const s=e?-1:1,bx=X(e),by=Y(T.y(e?B:A))-13;c.lineWidth=2;c.strokeStyle=C.mut;c.beginPath();for(let i=0;i<=6;i++)c.lineTo(bx+s*i*1.6,by+(i%2?5:-5));c.stroke()}
 // energy column through the cart
 const h=T.y(S.x),k=S.v*S.v/2/G,px=X(S.x),cw=W<560?12:16,bar=(a,b,col)=>{const y1=Y(b),hh=Y(a)-y1-1.5;if(hh>.5){c.fillStyle=col;c.beginPath();c.roundRect(px-cw/2,y1,cw,hh,Math.min(3,hh/2));c.fill()}};
-c.fillStyle="rgba(255,255,255,.9)";c.fillRect(px-cw/2-2,Y(E0h),cw+4,Y(0)-Y(E0h));bar(0,h,C.pe);bar(h,h+k,C.ke);bar(h+k,h+k+S.q/G,C.ht);
+c.fillStyle=C.paper;c.fillRect(px-cw/2-2,Y(E0h),cw+4,Y(0)-Y(E0h));bar(0,h,C.pe);bar(h,h+k,C.ke);bar(h+k,h+k+S.q/G,C.ht);
 // cart
 const sl=Math.atan2(Y(T.y(S.x-.02))-Y(T.y(S.x+.02)),X(S.x+.02)-X(S.x-.02)),z=(W<560?.8:1)*(.9+mass/100);c.save();c.translate(px,Y(h));c.rotate(-sl);c.scale(z,z);
 c.fillStyle="#fff";c.beginPath();c.roundRect(-23,-29,46,24,9);c.fill();c.fillStyle="#17486f";c.beginPath();c.roundRect(-21,-27,42,20,7);c.fill();c.fillStyle="#cfe6f8";c.beginPath();c.roundRect(-14,-23,28,7,3.5);c.fill();
-const sp=-S.x*5;for(const w of[-12,12]){c.fillStyle="#fff";c.beginPath();c.arc(w,-7,7.5,0,7);c.fill();c.fillStyle=C.ink;c.beginPath();c.arc(w,-7,6,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(w-3.5*Math.cos(sp),-7+3.5*Math.sin(sp));c.lineTo(w+3.5*Math.cos(sp),-7-3.5*Math.sin(sp));c.stroke()}c.restore();
+const sp=-S.x*5;for(const w of[-12,12]){c.fillStyle="#fff";c.beginPath();c.arc(w,-7,7.5,0,7);c.fill();c.fillStyle="#10212f";c.beginPath();c.arc(w,-7,6,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.moveTo(w-3.5*Math.cos(sp),-7+3.5*Math.sin(sp));c.lineTo(w+3.5*Math.cos(sp),-7-3.5*Math.sin(sp));c.stroke()}c.restore();
 // handles
 knobs.forEach((b,i)=>{b.style.transform=`translate(${X(i*DX)-22}px,${Y(P[i])-22}px)`;b.setAttribute("aria-valuenow",N(P[i],1));b.setAttribute("aria-valuetext",N(P[i],1)+" metres high")});
 cart.style.transform=`translate(${px-(W<560?20:28)}px,${Y(h)-46}px)`;cart.setAttribute("aria-valuenow",N(S.x,1));cart.setAttribute("aria-valuetext",N(h,1)+" metres high");
@@ -72,7 +73,7 @@ function meter(){const e=en(),t=e.pe+e.ke+e.ht;for(const k of["pe","ke","ht"]){q
 q(".v-t").textContent=J(t)+" J";const sp=Math.abs(S.v),h=T.y(S.x);q(".f-pe").textContent=`m g h = ${mass} × ${G} × ${N(h,2)}`;q(".f-ke").textContent=`½ m v² = ½ × ${mass} × ${N(sp,2)}²`;q(".f-ht").textContent=mu?"made by friction":S.q?"made by friction earlier":"no friction, so none";
 q(".v-sp").textContent=N(sp,1)+" m/s";q(".v-h").textContent=N(h,1)+" m"}
 function graph(){const c=gx,w=gc.parentNode.clientWidth,h=270,l=48,r=8,t=10,b=26,span=10,t1=Math.max(span,time),t0=t1-span,V=H.filter(p=>p.t>=t0-.05),mx=Math.max(1,mass*G*E0h),step=[10,20,50,100,200,500,1000,2000,5000].find(s=>mx/s<=4),hi=mx*1.08,gX=x=>l+(x-t0)/span*(w-l-r),gY=v=>h-b-v/hi*(h-t-b);
-c.clearRect(0,0,w,h);c.lineWidth=1;for(let v=0;v<=hi;v+=step){c.strokeStyle="rgba(16,33,47,.1)";c.beginPath();c.moveTo(l,gY(v));c.lineTo(w-r,gY(v));c.stroke();text(c,J(v),l-7,gY(v)+4,"right")}
+c.clearRect(0,0,w,h);c.lineWidth=1;for(let v=0;v<=hi;v+=step){c.strokeStyle=C.grid;c.beginPath();c.moveTo(l,gY(v));c.lineTo(w-r,gY(v));c.stroke();text(c,J(v),l-7,gY(v)+4,"right")}
 for(let s=Math.ceil(t0/2)*2;s<=t1;s+=2)text(c,s+" s",Math.min(gX(s),w-r-12),h-7,"center");
 c.save();c.beginPath();c.rect(l,0,w-l-r+1,h);c.clip();
 if(V.length>1){const base=[p=>0,p=>p.pe,p=>p.pe+p.ke,p=>p.pe+p.ke+p.ht];["pe","ke","ht"].forEach((k,i)=>{if(k==="ht"&&!V.some(p=>p.ht>.01))return;c.beginPath();V.forEach(p=>c.lineTo(gX(p.t),gY(base[i+1](p))));for(let j=V.length-1;j>=0;j--)c.lineTo(gX(V[j].t),gY(base[i](V[j])));c.closePath();c.globalAlpha=.34;c.fillStyle=C[k];c.fill();c.globalAlpha=1;c.beginPath();V.forEach(p=>c.lineTo(gX(p.t),gY(base[i+1](p))));c.lineWidth=2;c.strokeStyle=C[k];c.stroke()})}

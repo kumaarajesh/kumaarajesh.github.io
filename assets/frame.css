@@ -18,3 +18,7 @@ footer{position:relative;color:#fff}.hills{display:block;width:100%;height:clamp
 .exp{display:inline-block;padding:3px 11px 4px;border-radius:7px;background:#ffdf8c;color:#4a3300;font-size:15px;font-weight:650;line-height:1.5;letter-spacing:0;vertical-align:.08em}
 .hero .ht .exp{display:table;margin:2px 0 10px}
 .expnote{margin:0 0 24px;padding:14px 18px;border-radius:12px;background:#fff4d3;color:#3b2a00;font-size:17px;line-height:1.5;max-width:none}.expnote a{color:inherit;font-weight:600}
+
+/* the sun and moon button */
+.top .mode{display:none;justify-content:center;width:44px;padding:0;margin-left:clamp(4px,1.2vw,20px);border:0;background:none;color:inherit;cursor:pointer}[data-theme] .top .mode{display:inline-flex}.mode svg{width:23px;height:23px}.mode .sun,[data-theme=dark] .mode .moon{display:none}[data-theme=dark] .mode .sun{display:block}.top .links{margin-left:auto}
+@media(max-width:1120px){.top .mode{margin-left:auto;margin-right:10px}}

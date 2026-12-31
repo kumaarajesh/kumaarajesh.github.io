@@ -7,7 +7,7 @@ g.ComptonCore={scatter,MC2,LC,HC};
 if(typeof document==="undefined")return;
 const L=g.Lab,{C,N,text,tag,arrow,photon,ball,ease,clamp}=L,rad=Math.PI/180;
 const arc=(c,x,y,r,a,b,t,col)=>{c.strokeStyle=col||C.mut;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r,Math.min(a,b),Math.max(a,b));c.stroke();const m=(a+b)/2;tag(c,t,x+Math.cos(m)*(r+17),y+Math.sin(m)*(r+17)+5,"center",C.ink,600,15)};
-const guide=(c,x1,y1,x2,y2)=>{c.setLineDash([5,5]);c.strokeStyle="rgba(67,85,101,.55)";c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])};
+const guide=(c,x1,y1,x2,y2)=>{c.setLineDash([5,5]);c.strokeStyle=`rgba(${C.soft},.55)`;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])};
 
 /* the explained animation: every frame depends only on the scene and its progress p, so it can also be saved as a video */
 (function(){const R=document.getElementById("film");if(!R)return;const q=s=>R.querySelector(s),cv=q("canvas"),st=q(".stage");let c,w=0,h=0,sm;
@@ -51,7 +51,7 @@ const tick=L.loop(dt=>{if(!play)return false;p=Math.min(1,p+dt/dur(i));draw();if
 q(".play").onclick=()=>{if(!play&&(fresh||i===D.length-1&&p>=1))go(0);setPlay(!play)};q(".back").onclick=()=>go(Math.max(0,i-1));q(".next").onclick=()=>go(Math.min(D.length-1,i+1));
 q(".snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound off";e.target.setAttribute("aria-pressed",sound);sound?speak():hush()};
 function size(){const W=st.clientWidth;sm=W<560;h=Math.round(W*(sm?.8:.5));st.style.height=h+"px";[c,w,h]=L.fit(cv,h);draw()}
-addEventListener("pagehide",hush);if(g.speechSynthesis)speechSynthesis.getVoices();new ResizeObserver(()=>{if(st.clientWidth!==w)size()}).observe(st);size();go(0);p=.45;fresh=true;draw();
+addEventListener("pagehide",hush);if(g.speechSynthesis)speechSynthesis.getVoices();addEventListener("themechange",()=>size());new ResizeObserver(()=>{if(st.clientWidth!==w)size()}).observe(st);size();go(0);p=.45;fresh=true;draw();
 g.comptonFilm={CAP,show(n,x){setPlay(false);go(n);p=x;draw()},get state(){return{i,p,play,wait}}}})();
 
 /* the simulation */
@@ -61,16 +61,16 @@ const en=v=>v>=1000?N(v/1000,3)+" MeV":v>=1?N(v,v<10?3:2)+" keV":v*1000>=.01?(v>
 const cur=()=>scatter(lam,deg),sec=()=>M&&M.secret();
 function size(){const W=stage.clientWidth,sm=W<620;h=Math.round(sm?W*1.62:W*.5);stage.style.height=h+"px";[c,w,h]=L.fit(cv,h);A=sm?{x:0,y:0,w,h:h*.56}:{x:0,y:0,w:w*.54,h};B=sm?{x:0,y:h*.56,w,h:h*.44}:{x:w*.54,y:0,w:w*.46,h};A.cx=A.x+A.w*.5;A.cy=A.y+A.h*.6;A.r=Math.min(A.w*.41,A.h*.5);draw();graph()}
 function draw(){if(!w)return;const S=cur(),f=deg*rad,th=S.th*rad,{cx,cy,r}=A,s=sec();c.clearRect(0,0,w,h);
-c.strokeStyle="rgba(67,85,101,.25)";c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,-Math.PI,0);c.stroke();for(let d=0;d<=180;d+=30){const a=-d*rad;c.beginPath();c.moveTo(cx+Math.cos(a)*(r-5),cy+Math.sin(a)*(r-5));c.lineTo(cx+Math.cos(a)*(r+5),cy+Math.sin(a)*(r+5));c.stroke()}
+c.strokeStyle=`rgba(${C.soft},.25)`;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,-Math.PI,0);c.stroke();for(let d=0;d<=180;d+=30){const a=-d*rad;c.beginPath();c.moveTo(cx+Math.cos(a)*(r-5),cy+Math.sin(a)*(r-5));c.lineTo(cx+Math.cos(a)*(r+5),cy+Math.sin(a)*(r+5));c.stroke()}
 guide(c,A.x+8,cy,cx+r,cy);guide(c,cx,cy,cx+Math.cos(f)*(r-18),cy-Math.sin(f)*(r-18));if(deg>0&&!s)guide(c,cx,cy,cx+Math.cos(th)*r*.75,cy+Math.sin(th)*r*.75);
 if(deg>14)arc(c,cx,cy,34,-f,0,"φ");if(deg>0&&!s&&S.th>12)arc(c,cx,cy,46,0,th,"θ");
 // detector
-const dx=cx+Math.cos(f)*r,dy=cy-Math.sin(f)*r;c.save();c.translate(dx,dy);c.rotate(-f);c.fillStyle=C.ink;c.beginPath();c.roundRect(-10,-17,24,34,7);c.fill();c.fillStyle=t>1.95?C.yel:"#cfe0ee";c.beginPath();c.roundRect(-14,-13,7,26,3);c.fill();c.restore();grab.style.transform=`translate(${dx-26}px,${dy-26}px)`;grab.setAttribute("aria-valuenow",Math.round(deg));grab.setAttribute("aria-valuetext",Math.round(deg)+" degrees");
+const dx=cx+Math.cos(f)*r,dy=cy-Math.sin(f)*r;c.save();c.translate(dx,dy);c.rotate(-f);c.fillStyle=C.body;c.beginPath();c.roundRect(-10,-17,24,34,7);c.fill();c.fillStyle=t>1.95?C.yel:"#cfe0ee";c.beginPath();c.roundRect(-14,-13,7,26,3);c.fill();c.restore();grab.style.transform=`translate(${dx-26}px,${dy-26}px)`;grab.setAttribute("aria-valuenow",Math.round(deg));grab.setAttribute("aria-valuetext",Math.round(deg)+" degrees");
 tag(c,"Drag the detector",A.x+14,A.y+24,"left",C.mut,500,13);
 const l0=17,pl=70;if(t<0)photon(c,cx-r*.45,cy,0,l0,C.blue,pl,9,3);else if(t<1){photon(c,cx-r-20+(r+8)*t,cy,0,l0,C.blue,pl,9,3)}else{const u=Math.min(1,t-1);if(u<1)photon(c,cx+Math.cos(f)*(14+(r-28)*u),cy-Math.sin(f)*(14+(r-28)*u),-f,l0*Math.min(4.5,S.l2/S.lam),C.yel,Math.min(pl,14+(r-28)*u),9,3)}
 const e=t>1&&deg>0?Math.min(t-1,1.5)*r*(.15+.75*S.beta):0;ball(c,cx+Math.cos(th)*e,cy+Math.sin(th)*e,12,C.red,"−");
 // momentum triangle
-c.strokeStyle="rgba(67,85,101,.2)";c.lineWidth=1;c.beginPath();if(B.y){c.moveTo(16,B.y);c.lineTo(w-16,B.y)}else{c.moveTo(B.x,20);c.lineTo(B.x,h-20)}c.stroke();
+c.strokeStyle=`rgba(${C.soft},.2)`;c.lineWidth=1;c.beginPath();if(B.y){c.moveTo(16,B.y);c.lineTo(w-16,B.y)}else{c.moveTo(B.x,20);c.lineTo(B.x,h-20)}c.stroke();
 const u=Math.min(B.w*.42,(B.h-110)*.8),oy=B.y+B.h*.72;let x0=B.x+B.w*.5-(deg>90?0:u*.5*(1-deg/90));x0=clamp(x0,B.x+16,B.x+B.w-u-16);
 tag(c,"Momentum, drawn to scale",B.x+16,B.y+24,"left",C.mut,500,13);arrow(c,x0,oy,x0+u,oy,C.blue,6);tag(c,"photon before",x0+u/2,oy+26,"center",C.ink,600,14);
 if(s)tag(c,"The rest appears after you fire",B.x+B.w/2,oy-u*.5,"center",C.mut,500,14);else{const k=u*S.E2/S.E,ax=x0+Math.cos(f)*k,ay=oy-Math.sin(f)*k;if(deg<3)tag(c,"nothing changes: no collision",B.x+B.w/2,oy-40,"center",C.mut,500,14);else{const lift=deg>176?10:0;arrow(c,x0,oy-lift,ax,ay-lift,C.yel,6);arrow(c,ax,ay-(lift?20:0),x0+u,oy-(lift?20:0),C.red,6);
@@ -95,6 +95,6 @@ M=L.missions(R,[
 {start(){tab="shift";marks=[];fired=null;set({lam:71,deg:40})},ask:"At which angle does the photon lose the most energy? Move the detector there and fire.",check:()=>{if(!fired||!fired.ok)return false;return fired.deg>=177},win:"At 180° the photon bounces straight back and the electron shoots forward. The shift is 2h/mc = 4.85 pm, the largest possible."},
 {start(){tab="shift";marks=[];fired=null;set({lam:71,deg:90})},ask:"Keep the detector at 90° but swap the X-ray for a gamma ray of 2.43 pm. How does the shift in wavelength change?",answers:[["It gets bigger",0],["It is the same",1],["It gets smaller",0]],then:"Test it: choose the gamma ray and press Fire.",check:()=>fired&&fired.ok&&fired.lam<5&&Math.abs(fired.deg-90)<2,win:"The shift is 2.43 pm again, because it depends only on the angle. But the gamma ray lost half of its energy, while the X-ray lost only about 3%."},
 {start(){tab="shift";marks=[];fired=null;set({lam:HC/1022,deg:90})},ask:"Exam problem: a photon of 1.02 MeV is scattered through 90° by a free electron. What is its energy afterwards? Take mc² = 0.51 MeV.",num:{label:"Photon energy",unit:"MeV",ans:.34,tol:.006,hint:"Use E′ = E / (1 + (E/mc²)(1 − cos φ)), and cos 90° = 0.",how:"E′ = 1.02 / (1 + 1.02/0.51) = 1.02 / 3 = 0.34 MeV. The electron gets the rest, 0.68 MeV."},test(){sync();fire()}}],sync,()=>!(fired&&fired.ok));
-L.fullscreen(R,()=>setTimeout(size,60));new ResizeObserver(()=>{if(stage.clientWidth!==w)size()}).observe(stage);sync();size();
+L.fullscreen(R,()=>setTimeout(size,60));addEventListener("themechange",()=>size());new ResizeObserver(()=>{if(stage.clientWidth!==w)size()}).observe(stage);sync();size();
 g.comptonSim={get state(){return{...cur(),t,marks}},set,fire,M};
 })(globalThis);

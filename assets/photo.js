@@ -14,19 +14,19 @@ const cv=q(".stage canvas"),gc=q(".graph canvas"),stage=q(".stage");
 const METALS=[["Caesium",2.1],["Sodium",2.36],["Zinc",4.3],["Platinum",5.65]];
 let nm=400,W=2.36,br=.5,V=0,tab="iv",keep=null,marks=[],run=!L.calm,ph=[],el=[],spawn=0,cache={};
 const metal=()=>{const m=METALS.find(m=>Math.abs(m[1]-W)<.005);return m?m[0]:"Your metal"};
-function rgb(n,a=1){let r=0,g=0,b=0;const w=L.clamp(n,381,745);if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const f=w<420?.45+.55*(w-380)/40:w>700?.45+.55*(750-w)/50:1,k=v=>Math.round(215*Math.pow(v*f,.8));if(n<381)return`rgba(112,60,190,${a})`;return`rgba(${k(r)},${k(g)},${k(b)},${a})`}
+function rgb(n,a=1){let r=0,g=0,b=0;const w=L.clamp(n,381,745);if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const f=w<420?.45+.55*(w-380)/40:w>700?.45+.55*(750-w)/50:1,dk=document.documentElement.dataset.theme==="dark",k=v=>Math.round((dk?95:0)+(dk?160:215)*Math.pow(v*f,.8));if(n<381)return dk?`rgba(178,140,255,${a})`:`rgba(112,60,190,${a})`;return`rgba(${k(r)},${k(g)},${k(b)},${a})`}
 const cname=n=>n<380?"ultraviolet":n<450?"violet":n<495?"blue":n<570?"green":n<590?"yellow":n<620?"orange":"red";
 const fr=v=>{const k=nm+"|"+W+"|"+v.toFixed(3);return cache[k]??=fraction(kmax(nm,W),v)},I=()=>IMAX*br*fr(V);
 let w=0,h=0,c,D,hh,xp,xc,cy;
 function size(){const cw=stage.clientWidth;h=Math.round(cw<560?cw*1.02:cw*.52);stage.style.height=h+"px";[c,w,h]=L.fit(cv,h);D=w*(w<560?.46:.26);hh=RC*D;xp=w/2-D/2;xc=xp+D;cy=(h-58)/2+4;draw();graph()}
 function draw(){if(!w)return;c.clearRect(0,0,w,h);const sm=w<560,lx=xp+D*.62,ly=8,col=rgb(nm),bot=h-30;
 // wires and meters
-c.strokeStyle="#6b7f90";c.lineWidth=2;c.beginPath();c.moveTo(xp-6,cy);const xl=sm?16:w*.13,xr=w-xl;c.lineTo(xl,cy);c.lineTo(xl,bot);c.lineTo(xr,bot);c.lineTo(xr,cy);c.lineTo(xc+4,cy);c.stroke();
+c.strokeStyle=C.wire;c.lineWidth=2;c.beginPath();c.moveTo(xp-6,cy);const xl=sm?16:w*.13,xr=w-xl;c.lineTo(xl,cy);c.lineTo(xl,bot);c.lineTo(xr,bot);c.lineTo(xr,cy);c.lineTo(xc+4,cy);c.stroke();
 // glass tube
-c.beginPath();c.roundRect(xp-D*.2,cy-hh-14,D*1.4,2*hh+28,46);c.fillStyle="rgba(255,255,255,.62)";c.fill();c.strokeStyle="rgba(67,85,101,.5)";c.lineWidth=2;c.stroke();
+c.beginPath();c.roundRect(xp-D*.2,cy-hh-14,D*1.4,2*hh+28,46);c.fillStyle=C.tube;c.fill();c.strokeStyle=`rgba(${C.soft},.5)`;c.lineWidth=2;c.stroke();
 // light beam
 if(br>0){c.beginPath();c.moveTo(lx-13,ly+16);c.lineTo(lx+13,ly+16);c.lineTo(xp+5,cy+hh*.3);c.lineTo(xp+5,cy-hh*.3);c.closePath();c.fillStyle=rgb(nm,.07+.25*br);c.fill()}
-c.fillStyle=C.ink;c.beginPath();c.roundRect(lx-20,ly-10,40,24,7);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(lx-14,ly+11,28,6,3);c.fill();
+c.fillStyle=C.body;c.beginPath();c.roundRect(lx-20,ly-10,40,24,7);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(lx-14,ly+11,28,6,3);c.fill();
 // plates
 c.fillStyle="#8b9aa8";c.beginPath();c.roundRect(xp-8,cy-hh,12,2*hh,4);c.fill();c.fillStyle="#5d6f7f";c.beginPath();c.roundRect(xc,cy-hh,8,2*hh,4);c.fill();
 if(Math.abs(V)>.01){for(let i=-2;i<=2;i++){const y=cy+i*hh*.38;tag(c,V>0?"−":"+",xp-16,y+5,"center",C.ink,600,16);tag(c,V>0?"+":"−",xc+17,y+5,"center",C.ink,600,16)}}
@@ -35,7 +35,7 @@ for(const e of el){L.ball(c,xp+4+e.x*(D-4),cy+e.y*D,sm?5.5:7,C.red,"−")}
 if(!sm){tag(c,metal()+" plate",xp-D*.2-12,cy-18,"right",C.ink);tag(c,"Collector",xc+D*.2+12,cy-18,"left",C.ink)}
 tag(c,(sm?"":"Lamp: ")+`${nm} nm (${cname(nm)})`,sm?lx+30:xc+D*.2+12,ly+(sm?12:22),"left",C.ink,600,sm?12:14);
 // battery and ammeter
-const bx=sm?w*.34:w*.4,ax=sm?w*.72:w*.66;c.fillStyle="#fff";c.strokeStyle="#6b7f90";c.lineWidth=2;for(const[x,t,ww]of[[bx,(V>0?"+":"")+N(V,2)+" V",86],[ax,N(I(),3)+" µA",104]]){c.fillStyle="#fff";c.strokeStyle="#6b7f90";c.lineWidth=2;c.beginPath();c.roundRect(x-ww/2,bot-17,ww,34,17);c.fill();c.stroke();text(c,t,x,bot+5,"center",C.ink,650,15)}
+const bx=sm?w*.34:w*.4,ax=sm?w*.72:w*.66;c.fillStyle=C.paper;c.strokeStyle=C.wire;c.lineWidth=2;for(const[x,t,ww]of[[bx,(V>0?"+":"")+N(V,2)+" V",86],[ax,N(I(),3)+" µA",104]]){c.fillStyle=C.paper;c.strokeStyle=C.wire;c.lineWidth=2;c.beginPath();c.roundRect(x-ww/2,bot-17,ww,34,17);c.fill();c.stroke();text(c,t,x,bot+5,"center",C.ink,650,15)}
 tag(c,"Battery",bx,bot-24,"center",C.mut,500,13);tag(c,"Current",ax,bot-24,"center",C.mut,500,13);
 read()}
 const hidden=()=>M&&M.secret();
@@ -70,6 +70,6 @@ M=L.missions(R,[
 {start(){tab="iv";set({nm:400,W:2.36,br:.4,V:0});keep=null;peak=0;graph();go()},ask:"You want faster electrons from sodium, not more of them. What should you change?",answers:[["Make the light brighter",0],["Use a shorter wavelength",1],["Use a stronger battery",0]],then:"Test it: raise the maximum kinetic energy above 1.5 eV.",check:()=>W>2.3&&W<2.4&&kmax(nm,W)>1.5,win:"Only a shorter wavelength does it, because each electron gets the energy of one photon. Brightness changes how many electrons come out. The battery changes the speed only after they have left the plate."},
 {start(){tab="iv";set({nm:360,W:2,br:.6,V:1});go()},ask:"Exam problem: light of wavelength 360 nm falls on a metal with work function 2.0 eV. What stopping voltage is needed? Use hc = 1240 eV nm.",num:{label:"Stopping voltage",unit:"V",ans:1.444,tol:.03,hint:"First find the photon energy, 1240 / 360. Then subtract the work function.",how:"Photon energy = 1240 / 360 = 3.44 eV. Subtract 2.0 eV to get 1.44 eV, so the stopping voltage is 1.44 V. Watch the slowed electrons turn back."},test(){set({V:-1.44})}},
 {start(){tab="vf";marks=marks.filter(m=>m.W!==2.36);set({nm:450,W:2.36,br:.8,V:0});go()},ask:"Measure Planck's constant yourself. For three different wavelengths, find the voltage that just stops the current and record it.",check:()=>{const p=marks.filter(m=>m.W===W);return new Set(p.map(m=>m.f)).size>2},get win(){const f=fitLine(marks.filter(m=>m.W===W));return`Your value is h = ${N(f.b*1.602177e-19/1e12*1e34,2)} × 10⁻³⁴ J s. The accepted value is 6.63 × 10⁻³⁴ J s. Millikan did this experiment for years to test Einstein's equation.`}}],sync);
-L.fullscreen(R,()=>setTimeout(size,60));new ResizeObserver(()=>{if(stage.clientWidth!==w)size()}).observe(stage);sync();size();tick();
+L.fullscreen(R,()=>setTimeout(size,60));addEventListener("themechange",()=>size());new ResizeObserver(()=>{if(stage.clientWidth!==w)size()}).observe(stage);sync();size();tick();
 g.photoSim={get state(){return{nm,W,br,V,I:I(),marks,el:el.length}},set,record,M};
 })(globalThis);
